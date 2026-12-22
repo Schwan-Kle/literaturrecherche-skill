@@ -131,11 +131,27 @@ Im Zweifel die kompakte Stufe mit spezifischem Prinzip und am Ende anbieten, sen
 
 **Standard – alles im Hauptagenten,** auf allen Stufen und für alle Spuren. Titelabgleich und Kernaussagen-Stichprobe (Schritt 9) sowie Regionalisierung (Schritt 6a) gelten trotzdem; die Stichprobe kostet kaum etwas, weil die Abstracts meist schon vorliegen.
 
-**Ausnahme auf jeder Stufe – der Normprüfer:** Nennt die Ausgabe Paragraphen oder Entscheidungen, prüft ein Subagent mit **kleinem Modell** Fundstelle **und** Inhalt: erst die Bestandsprüfung des Rechtsdienstes (z. B. `zitate_pruefen`, Rechtsraum angeben) über alle Rechtsaussagen in einem Aufruf, dann den Normtext aller Normen in einem Aufruf. Rückgabe als Tabelle Nr · Fundstelle ok · Inhalt ok · Stand · Bemerkung. Gemessen: 3 Aufrufe, rund 100.000 Token; deckte zwei unvollständige Wiedergaben auf (fehlende Erheblichkeitsschwelle, fehlende fließende Gewässer). Gemeldete Unvollständigkeiten vor der Ausgabe korrigieren.
+**Ausnahme auf jeder Stufe – der Normprüfer:** Nennt die Ausgabe Paragraphen oder Entscheidungen, prüft ein Subagent mit **kleinem Modell** Fundstelle **und** Inhalt: erst die Bestandsprüfung des Rechtsdienstes (z. B. `zitate_pruefen`, Rechtsraum angeben) über alle Rechtsaussagen in einem Aufruf, dann den Normtext aller Normen in einem Aufruf. Rückgabe als Tabelle Nr · Fundstelle ok · Inhalt ok · Stand · Bemerkung. Gemessen: 3 Aufrufe, rund 100.000 Token; deckte zwei unvollständige Wiedergaben auf (fehlende Erheblichkeitsschwelle, fehlende fließende Gewässer). Gemeldete Unvollständigkeiten vor der Ausgabe korrigieren. Ohne Subagent-Werkzeug oder auf Wunsch „ohne Subagent“ prüft der Hauptagent die Normen in einem eigenen Durchgang nach Weg B (unten) und weist das im Bericht aus.
 
-**Zweite Ausnahme – der Literaturprüfer:** Bei Zweck **Gutachten, Stellungnahme oder wissenschaftliche Arbeit** auf der vollen Stufe übernimmt ein Subagent mit **kleinem Modell** die Endkontrolle (Schritt 9: Belegprüfung und Kernaussagen-Stichprobe in einem Auftrag). Dort ist eine falsche DOI oder Zahl teurer als die Token, und wer die Liste nicht erstellt hat, bewertet sie nicht wohlwollend. Fehlt das Subagent-Werkzeug, macht der Hauptagent die Endkontrolle selbst.
+**Zweite Ausnahme – die Endkontrolle bei Gutachten.** Bei Zweck **Gutachten, Stellungnahme oder wissenschaftliche Arbeit** auf der vollen Stufe ist eine falsche DOI oder Zahl teurer als die Token. Für die Endkontrolle (Schritt 9: Belegprüfung und Kernaussagen-Stichprobe in einem Auftrag) gibt es zwei Wege mit demselben Prüfauftrag (unten):
 
-**Auftrag an den Prüfer** – nur, was er braucht:
+| | Weg A – mit Subagent | Weg B – ohne Subagent |
+|---|---|---|
+| Wer prüft | Subagent mit **kleinem Modell** | Hauptagent in einem eigenen Prüfdurchgang |
+| Stärke | unabhängiger Blick: Wer die Liste nicht erstellt hat, bewertet sie nicht wohlwollend | keine Grundlast von rund 90.000 Token; läuft auch dort, wo Agenten nicht freigeschaltet sind |
+| Ausweis im Bericht | „Prüfer-Subagent, kleines Modell" | „Hauptagent (ohne Subagent)" |
+
+**Wahl des Wegs** – nicht nachfragen:
+- **Weg B**, wenn kein Subagent-Werkzeug vorhanden ist, Agenten im System nicht freigeschaltet sind oder der Nutzer „ohne Subagent" bzw. „ohne Agenten" sagt.
+- **Weg A**, wenn der Nutzer „mit Subagent" bzw. „mit Prüfer" sagt – oder ohne Vorgabe, sofern das Subagent-Werkzeug vorhanden ist.
+- Bei allen anderen Zwecken bleibt die Endkontrolle ohnehin beim Hauptagenten (Standard oben).
+
+**Weg B im Einzelnen** – damit der fehlende fremde Blick ausgeglichen wird:
+- Erst prüfen, wenn die Liste fertig ist – als abgeschlossener eigener Durchgang, nicht nebenbei während der Suche.
+- Haltung umkehren: Jede Angabe gilt als verdächtig, bis das Werkzeug sie in diesem Durchgang bestätigt. Nichts aus der Erinnerung an die eigene Suche als geprüft werten.
+- Denselben Prüfauftrag wie Weg A abarbeiten und das Ergebnis in denselben zwei Tabellen ausgeben.
+
+**Prüfauftrag** (Weg A: an den Subagenten, Weg B: an sich selbst) – nur, was nötig ist:
 - je Quelle Erstautor, Jahr, Titel, DOI; Prüfung in **einem** `resolve_references`-Aufruf mit Titelabgleich und Rücknahmestatus;
 - für höchstens drei Kernquellen je eine Aussage mit Zahl, geprüft per `get_work` nur gegen das Abstract;
 - Rückgabe ausschließlich als zwei Tabellen (bestätigt / FALSCH / unsicher / ZURÜCKGEZOGEN; gedeckt / nicht gedeckt / nicht prüfbar mit Wert laut Abstract) und die Zahl der Aufrufe.
@@ -368,7 +384,7 @@ Vor der Ausgabe gegenprüfen: Sprachquote erfüllt? Jede Teilfrage und jedes Ele
 *Belegstufen: A = Datenbanksatz, maschinell aufgelöst und Integrität geprüft · B = Verlags- oder
 Repositoriumsseite bestätigt · C = vollständige Angabe aus einem Suchergebnis · D = nicht verifiziert*
 
-- **Endkontrolle:** [Hauptagent | Prüfer-Subagent, kleines Modell] – Kernaussagen-Stichprobe: [n] geprüft, [n] gedeckt, [n] nicht gedeckt, [n] nicht prüfbar
+- **Endkontrolle:** [Hauptagent | Weg A: Prüfer-Subagent, kleines Modell | Weg B: Hauptagent (ohne Subagent)] – Kernaussagen-Stichprobe: [n] geprüft, [n] gedeckt, [n] nicht gedeckt, [n] nicht prüfbar
 - **Geladene Dienste und warum:** [welche, je mit dem Merkmal der Frage, das sie verlangt hat; und welche bewusst nicht]
 - **Abfragen:** [n] universale Entdeckung, [n] zweiter Weg, [n] Rechtsquellen, [n] Websuchen ([n] deutsch, [n] englisch)[, n weitere]
 - **Suchkomponenten:** [die tatsächlich verwendeten, mit weggelassenen und warum]
